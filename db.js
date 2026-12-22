@@ -38,6 +38,11 @@ if (!key) {
 try { localStorage.setItem('casa-tasques', key); } catch (_) {}
 if (!fromHash) history.replaceState(null, '', '#casa=' + key);
 window.__casa = key;
+// Si s'obre l'enllaç d'una altra casa amb l'app ja oberta, el navegador no recarrega sol: ho fem aquí.
+addEventListener('hashchange', () => {
+  const m = location.hash.match(/casa=([A-Za-z0-9_-]{20,})/);
+  if (m && m[1] !== key) location.reload();
+});
 
 const CODES = { 'permission-denied': 'invalid_argument', 'unavailable': 'unavailable', 'resource-exhausted': 'resource_exhausted' };
 const err = e => ({ code: CODES[e && e.code] || 'other', message: String((e && e.message) || e) });

@@ -1,0 +1,32 @@
+name: Avisos
+on:
+  schedule:
+    - cron: '23 4-21 * * *' # cada hora; l'script decideix si és l'hora triada
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: Envia una notificació de prova ara mateix
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: write
+concurrency: avisos
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --ignore-scripts web-push@3.6.7
+      - run: node avisos/envia.cjs
+        env:
+          CASES: ${{ secrets.CASES }}
+          PROVA: ${{ inputs.prova }}
+          WEB: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      # GitHub atura els horaris dels repositoris sense activitat durant 60 dies; això el manté viu.
+      - if: always() && github.event_name == 'schedule'
+        run: gh workflow enable avisos.yml
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }

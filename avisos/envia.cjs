@@ -36,6 +36,8 @@ async function repassa(casa, envia, ara, prova) {
   const D = await tots(casa), vapid = D.find(d => d.id === 'vapid'), mob = D.filter(d => d.id.startsWith('s-') && d.sub);
   const r = L.avisos(D.filter(d => d.id.startsWith('t-') && d.n), D.filter(d => d.id.startsWith('f-') && d.d), avui, JSON.parse(env.m || '{}'));
   const msg = prova ? { title: 'Tasques de casa', body: 'Prova: les notificacions funcionen.' } : r.llista.length ? L.missatge(r.llista, avui) : null;
+  // Perquè el botó «Ja està feta» pugui desar sense obrir l'app. El cos de l'avís viatja xifrat fins al mòbil.
+  if (msg && msg.fet) Object.assign(msg, { nom: r.llista[0].t.n, base: `${BASE}${casa}/app`, clau: val('apiKey') });
   let ok = 0, malament = 0;
   if (msg && vapid) for (const m of mob) {
     try { await envia(JSON.parse(m.sub), JSON.stringify(msg), vapid); ok++; }

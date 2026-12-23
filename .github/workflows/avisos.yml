@@ -1,7 +1,7 @@
 name: Avisos
 on:
   schedule:
-    - cron: '23 4-21 * * *' # cada hora; l'script decideix si és l'hora triada
+    - cron: '13,43 4-21 * * *' # cada 30 minuts; l'script decideix si és l'hora triada
   workflow_dispatch:
     inputs:
       prova:

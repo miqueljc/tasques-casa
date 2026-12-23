@@ -22,4 +22,4 @@ Mateix disseny i mateix projecte de Firebase que «Plats i compra» (les dades v
 ## Fitxers
 
 - `index.html` l'app · `logica.js` periodicitat i avisos · `db.js` connexió amb Firebase · `sw.js` sense connexió i notificacions
-- `avisos/envia.cjs` servidor d'avisos (GitHub Actions, cada hora) · `avisos/prova.cjs` proves: `node avisos/prova.cjs`
+- `avisos/envia.cjs` servidor d'avisos (GitHub Actions, cada 30 minuts) · `avisos/prova.cjs` proves: `node avisos/prova.cjs`

@@ -1,4 +1,4 @@
-// Servidor d'avisos: el GitHub Action l'executa cada hora.
+// Servidor d'avisos: el GitHub Action l'executa cada 30 minuts.
 // A l'hora triada per la casa, mira què toca o què va tard i envia les notificacions.
 // Els registres d'un repositori públic els pot llegir tothom: aquí no s'escriu mai cap clau ni cap nom de tasca.
 const L = require('../logica.js');
@@ -46,7 +46,7 @@ async function repassa(casa, envia, ara, prova) {
       else { malament++; console.log(`  Un enviament ha fallat (${x.statusCode || 'sense resposta'})`); }
     }
   }
-  // Si han fallat tots, no es dona per fet: es tornarà a provar l'hora següent.
+  // Si han fallat tots, no es dona per fet: es tornarà a provar al repàs següent.
   const perdut = msg && !ok && malament;
   const nou = prova || perdut ? { dia: env.dia || '', m: env.m || '{}' } : { dia, m: JSON.stringify(r.env) };
   await api(casa, '/env', { method: 'PATCH', body: JSON.stringify({ fields: Object.fromEntries(Object.entries({ ...nou, r: ara.getTime() }).map(([k, v]) => [k, entra(v)])) }) });

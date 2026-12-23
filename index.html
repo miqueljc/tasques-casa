@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tasques">
 <script>window.__dbReady=new Promise(r=>{window.__setDb=r});setTimeout(()=>window.__setDb(null),15000)</script>
-<script type="module" src="db.js?v=3"></script>
+<script type="module" src="db.js?v=4"></script>
 <!--/PWA-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -78,6 +78,7 @@ main{padding:12px 0 calc(84px + env(safe-area-inset-bottom))}
 .dc.we{background:color-mix(in srgb,var(--g2) 7%,var(--bg))}
 .dc.fora{opacity:.45}
 .dc.avui{background:color-mix(in srgb,var(--m) 26%,var(--bg))}
+.dc.vac:not(.avui){background:repeating-linear-gradient(135deg,color-mix(in srgb,#2f8fd6 20%,var(--bg)) 0 5px,color-mix(in srgb,#2f8fd6 9%,var(--bg)) 5px 10px)}
 .dc.sel{border-color:var(--g2)}
 .dc>b{font-size:13px;font-weight:500;line-height:18px;font-variant-numeric:tabular-nums}
 .dc.avui>b{font-weight:700}
@@ -87,8 +88,13 @@ main{padding:12px 0 calc(84px + env(safe-area-inset-bottom))}
 .mi svg{padding:2.5px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke:#fff;background:color-mix(in srgb,var(--k) 88%,#000)}
 .mi svg.pv{stroke:color-mix(in srgb,var(--k) 75%,var(--ink));background:none;border:1.5px dashed color-mix(in srgb,var(--k) 75%,var(--ink));padding:1px}
 .mi em{font:700 10px/17px "DM Sans",sans-serif;text-align:center;color:var(--mute)}
-.lleg{display:flex;gap:16px;font-size:12px;color:var(--mute);padding:8px 6px 0}
+.lleg{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mute);padding:8px 6px 0}
 .lleg span{display:flex;align-items:center;gap:6px}
+.lleg .lnk{margin-left:auto}
+.lleg i.va{background:repeating-linear-gradient(135deg,color-mix(in srgb,#2f8fd6 65%,var(--bg)) 0 2px,var(--bg) 2px 4px)!important;border-radius:3px}
+.quies{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px 14px;margin-bottom:14px}
+.quies h2{font-size:16px}.quies .chips{margin:10px 0}
+.hb{display:flex;align-items:center;gap:10px;padding:5px 14px;font-size:14px}.hb span{width:88px;overflow-wrap:anywhere}.hb div{flex:1}.hb i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--g2);min-width:2px}.hb b{width:28px;text-align:right;font-variant-numeric:tabular-nums}
 .lleg i{width:12px;height:12px;border-radius:50%;background:var(--mute)}.lleg i.pv{background:none;border:1.5px dashed var(--mute)}
 /* dia */
 .shop{margin-bottom:12px;border-radius:18px;box-shadow:var(--sh);background:var(--card);overflow:hidden}
@@ -99,6 +105,9 @@ main{padding:12px 0 calc(84px + env(safe-area-inset-bottom))}
 .sec{font-size:12px;font-weight:700;color:var(--mute);padding:7px 14px 3px;border-top:1px solid var(--line)}
 .it{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:6px 14px;min-height:50px}
 .sec+.it{border-top:0}
+.itw{display:flex;align-items:center;border-top:1px solid var(--line)}.sec+.itw{border-top:0}.itw .it{border-top:0;flex:1;padding-right:6px}
+.itw .aj{flex:none;width:44px;height:44px;margin-right:6px;border:0;background:none;border-radius:12px;color:var(--mute);display:grid;place-items:center}
+.itw .aj svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .it .nm{flex:1}.it b{display:block;font-weight:500;overflow-wrap:anywhere}
 .it small{display:block;color:var(--mute);font-size:12.5px}
 .it.tard small{color:var(--late);font-weight:700}
@@ -195,7 +204,7 @@ nav em{position:absolute;top:2px;left:calc(50% + 5px);background:var(--t);color:
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo">Desfés</button></div>
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
-<script src="logica.js"></script>
+<script src="logica.js?v=2"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -236,7 +245,16 @@ const sync=t=>{$('#sync').textContent=t};
 const PAL=['#1f8a4c','#e2492f','#d99a0b','#2f6fd6','#8a4fd1','#d1457f','#139a9a','#7a5a3a'];
 const tasques=()=>S.filter(x=>x.id.startsWith('t-')&&x.n).sort((a,b)=>(a.o||0)-(b.o||0));
 const fets=()=>S.filter(x=>x.id.startsWith('f-')&&x.d);
-const st=(t,F=fets())=>L.estat(t,F,avuiN());
+const vacs=()=>L.vacances(S);
+const st=(t,F=fets())=>L.estat(t,F,avuiN(),vacs());
+const persones=()=>S.filter(x=>x.id.startsWith('p-')&&x.n).sort((a,b)=>a.n.localeCompare(b.n,'ca'));
+const nomDe=id=>{const p=id&&docu(id);return p?p.n:''};
+const jo=()=>{const p=ls('tasques-jo');return p&&docu(p)?p:null};
+const pendents=F=>tasques().map(t=>[t,st(t,F)]).filter(([,s])=>['avui','passat','tard'].includes(s.st));
+/* Desa qui fa servir aquest mòbil. El mòbil amb avisos també ho ha de saber, per rebre només els seus. */
+function socJo(p){ls('tasques-jo',p);const d=docu(devId());if(d&&d.p!==p)put({...d,p})}
+function novaPersona(n){n=n.trim().replace(/\s+/g,' ').slice(0,24);if(!n)return null;const ex=persones().find(p=>deacc(p.n)===deacc(n));if(ex)return ex.id;const p={id:'p-'+uid(),n};put(p);return p.id}
+function ajorna(id,n){const t=docu(id);if(!t)return;const s=st(t),v={...t};put({...t,aj:L.clau(n),ajt:L.clau(s.base)});toast(`Ajornada fins ${quan(n)}: ${t.n}`,()=>{const x=docu(id);if(x)put({...x,aj:v.aj||'',ajt:v.ajt||''})})}
 const nd=L.nd;
 const fa=n=>n===0?'avui':n===1?'ahir':`fa ${nd(n)}`;
 const quan=n=>{const o=n-avuiN();return o===0?'avui':o===1?'demà':o<7&&o>0?fd(DF({weekday:'long'}),n):fd(F1,n)};
@@ -274,10 +292,10 @@ function toast(m,u=null){undo=u;$('#tundo').hidden=!u;$('#tmsg').textContent=m;$
 $('#tundo').onclick=()=>{const u=undo;undo=null;$('#toast').classList.remove('on');if(u){u();tot()}};
 const fid=(tid,n)=>`f-${L.clau(n)}-${tid.slice(2)}`;
 const estaFet=(tid,n)=>S.some(x=>x.t===tid&&x.d===L.clau(n)&&x.id.startsWith('f-'));
-function marca(tid,n){
+function marca(tid,n,p=jo()){
   const t=docu(tid);if(!t||n>avuiN())return;
-  if(estaFet(tid,n)){const id=S.find(x=>x.t===tid&&x.d===L.clau(n)&&x.id.startsWith('f-')).id;del(id);nou=null;toast(`Tret: ${t.n}`,()=>put({id:fid(tid,n),t:tid,d:L.clau(n)}))}
-  else{put({id:fid(tid,n),t:tid,d:L.clau(n)});nou=tid;toast(`Fet ${n===avuiN()?'avui':'el '+fd(F1,n)}: ${t.n}`,()=>del(fid(tid,n)))}
+  if(estaFet(tid,n)){const f=S.find(x=>x.t===tid&&x.d===L.clau(n)&&x.id.startsWith('f-'));del(f.id);nou=null;toast(`Tret: ${t.n}`,()=>put(f))}
+  else{put({id:fid(tid,n),t:tid,d:L.clau(n),...(p?{p}:{})});nou=tid;toast(`Fet ${n===avuiN()?'avui':'el '+fd(F1,n)}: ${t.n}`,()=>del(fid(tid,n)))}
 }
 function crea(n){
   n=n.trim().replace(/\s+/g,' ').slice(0,60);if(!n)return null;
@@ -295,7 +313,7 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===view);b.setAttribute('aria-current',b.dataset.v===view?'page':'false')});
   document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-checked',b.dataset.sub===sub));
   $('#ttl').textContent=view==='cal'?'Calendari':'Tasques de casa';
-  const F=fets(),n=tasques().filter(t=>['avui','passat','tard'].includes(st(t,F).st)).length;
+  const F=fets(),n=pendents(F).filter(([t])=>!nomDe(t.p)||!jo()||t.p===jo()).length; // el comptador no inclou les tasques d'altres persones
   $('#badge').hidden=!n;$('#badge').textContent=n;
   if(navigator.setAppBadge&&!window.__local)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});
   if(view==='cal'){rMes();rDia()}
@@ -305,50 +323,63 @@ const tot=()=>{render();if(!$('#ov').hidden&&full&&full.viu)pintaFull()};
 function rMes(){
   const A=avuiN();if(mes===null){const d=new Date(sel*864e5);mes=[d.getUTCFullYear(),d.getUTCMonth()]}
   const p=Math.round(Date.UTC(mes[0],mes[1],1)/864e5),u=Math.round(Date.UTC(mes[0],mes[1]+1,0)/864e5);
-  const a=p-(L.diaSet(p)+6)%7,z=u+(7-L.diaSet(u))%7,T=tasques(),F=fets(),m=new Map();
+  const a=p-(L.diaSet(p)+6)%7,z=u+(7-L.diaSet(u))%7,T=tasques(),F=fets(),V=vacs(),m=new Map();
   const posa=(n,t,f)=>{if(!m.has(n))m.set(n,[]);m.get(n).push([t,f])};
-  T.forEach(t=>{const ds=L.dies(t.id,F);ds.forEach(n=>posa(n,t,1));L.previstes(t,F,A,Math.max(a,A),z).forEach(n=>{if(!ds.includes(n))posa(n,t,0)})});
+  T.forEach(t=>{const ds=L.dies(t.id,F);ds.forEach(n=>posa(n,t,1));L.previstes(t,F,A,Math.max(a,A),z,V).forEach(n=>{if(!ds.includes(n))posa(n,t,0)})});
   let h=`<div class="mh"><h2>${e(fd(F3,p))}</h2>${sel!==A||mes[1]!==new Date(A*864e5).getUTCMonth()?'<button class="lnk" data-hui>Avui</button>':''}<button class="ar" data-mes="-1" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ar" data-mes="1" aria-label="Mes següent"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="gm">`;
   h+=['dl.','dt.','dc.','dj.','dv.','ds.','dg.'].map(x=>`<div class="dw">${x}</div>`).join('');
   for(let n=a;n<=z;n++){
     const X=(m.get(n)||[]).sort((x,y)=>y[1]-x[1]),w=L.diaSet(n),nf=X.filter(x=>x[1]).length,np=X.length-nf;
     const v=X.length>4?X.slice(0,3):X;
-    h+=`<button class="dc${w%6===0?' we':''}${n<p||n>u?' fora':''}${n===A?' avui':''}${n===sel?' sel':''}" data-dia="${n}" aria-pressed="${n===sel}" aria-label="${e(fd(F2,n))}${n===A?', avui':''}${nf?`, ${nf} fetes`:''}${np?`, ${np} previstes`:''}"><b>${new Date(n*864e5).getUTCDate()}</b><span class="mi">${v.map(([t,f])=>ico(t,f?'':'pv')).join('')}${X.length>4?`<em>+${X.length-3}</em>`:''}</span></button>`;
+    h+=`<button class="dc${w%6===0?' we':''}${n<p||n>u?' fora':''}${n===A?' avui':''}${L.enVac(n,V)?' vac':''}${n===sel?' sel':''}" data-dia="${n}" aria-pressed="${n===sel}" aria-label="${e(fd(F2,n))}${n===A?', avui':''}${L.enVac(n,V)?', vacances':''}${nf?`, ${nf} fetes`:''}${np?`, ${np} previstes`:''}"><b>${new Date(n*864e5).getUTCDate()}</b><span class="mi">${v.map(([t,f])=>ico(t,f?'':'pv')).join('')}${X.length>4?`<em>+${X.length-3}</em>`:''}</span></button>`;
   }
-  $('#mes').innerHTML=h+'</div><div class="lleg"><span><i></i>Fet</span><span><i class="pv"></i>Previst</span></div>';
+  $('#mes').innerHTML=h+'</div><div class="lleg"><span><i></i>Fet</span><span><i class="pv"></i>Previst</span>'+(V.length?'<span><i class="va"></i>Vacances</span>':'')+'<button class="lnk" data-vac>+ Vacances</button></div>';
 }
-function fila(t,s,feta,attr){
-  const tard=!feta&&s.st==='tard',n=avuiN();
-  return`<button class="it${feta?' fet':''}${tard?' tard':''}${feta&&nou===t.id?' nou':''}" style="--k:${col(t)}" ${attr} aria-pressed="${!!feta}">${ico(t)}<span class="nm"><b>${e(t.n)}</b><small>${feta?'Fet':endarr(s)+(s.ult!==null?` · última vegada ${fa(n-s.ult)}`:'')}</small></span><span class="ck"></span></button>`;
+const RELL='<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9.500 2.500h5"/></svg>';
+function fila(t,s,feta,attr,f){
+  const tard=!feta&&s.st==='tard',n=avuiN(),per=nomDe(t.p),qui=f&&nomDe(f.p);
+  const b=`<button class="it${feta?' fet':''}${tard?' tard':''}${feta&&nou===t.id?' nou':''}" style="--k:${col(t)}" ${attr} aria-pressed="${!!feta}">${ico(t)}<span class="nm"><b>${e(t.n)}</b><small>${feta?(qui?'Fet per '+e(qui):'Fet'):(per?`Per a ${e(per)} · `:'')+endarr(s)+(s.ult!==null?` · última vegada ${fa(n-s.ult)}`:'')}</small></span><span class="ck"></span></button>`;
+  return feta?b:`<div class="itw">${b}<button class="aj" data-aj="${t.id}" aria-label="Ajorna ${e(t.n)}">${RELL}</button></div>`;
 }
+/* Primera vegada: qui fa servir aquest mòbil. */
+const rQui=()=>jo()||ls('tasques-jo-no')||!tasques().length?'':`<section class="quies"><h2>Qui fa servir aquest mòbil?</h2><p class="note">Així es veurà qui fa cada tasca.</p>${persones().length?`<div class="chips">${persones().map(p=>`<button data-soc="${p.id}">${e(p.n)}</button>`).join('')}</div>`:''}<form class="add" id="fqui" style="margin:0" autocomplete="off"><input id="qn" placeholder="El teu nom" aria-label="El teu nom" maxlength="24"><button class="btn">Desa</button></form><button class="lnk" data-soc="">Ara no</button></section>`;
+let guardaQui=null; // el que s'està escrivint no es perd si arriben dades mentrestant
 function rDia(){
-  const A=avuiN(),n=sel,T=tasques(),F=fets(),k=L.clau(n);
+  const A=avuiN(),n=sel,T=tasques(),F=fets(),V=vacs(),k=L.clau(n),dv=S.find(x=>x.id.startsWith('v-')&&x.de<=k&&x.fins>=k),fd1=t=>F.find(f=>f.t===t.id&&f.d===k);
+  const qn=$('#qn');if(qn&&(qn.value||document.activeElement===qn)&&!jo())guardaQui=[qn.value,document.activeElement===qn];else guardaQui=null;
   if(!T.length){$('#dia').innerHTML=`<div class="empty"><b>Encara no hi ha tasques</b>Crea la primera i després podràs marcar els dies que la fas.<div style="margin-top:12px"><button class="btn" data-anar>Crea una tasca</button></div></div>`;return}
   const fe=T.filter(t=>F.some(f=>f.t===t.id&&f.d===k));
-  let h=`<section class="shop${n===A?' hui':''}"><h2><span>${n===A?'Avui, ':''}${e(fd(F2,n))}</span>${n<=A?'<button class="lnk" data-add>+ Afegeix</button>':''}</h2>`;
+  let h=rQui()+`<section class="shop${n===A?' hui':''}"><h2><span>${n===A?'Avui, ':''}${e(fd(F2,n))}</span>${n<=A?'<button class="lnk" data-add>+ Afegeix</button>':''}</h2>`+(dv?`<p class="note">Vacances fins ${e(quan(L.num(dv.fins)))}. No s'envien avisos ni compten per al ritme.</p>`:'');
   if(n===A){
-    const pe=T.map(t=>[t,st(t,F)]).filter(([,s])=>['avui','passat','tard'].includes(s.st)).sort((a,b)=>(b[1].st==='tard')-(a[1].st==='tard')||a[1].toca-b[1].toca);
+    const pe=pendents(F).sort((a,b)=>(b[1].st==='tard')-(a[1].st==='tard')||a[1].toca-b[1].toca);
     if(pe.length)h+='<div class="sec">Per fer</div>'+pe.map(([t,s])=>fila(t,s,0,`data-fet="${t.id}"`)).join('');
-    if(fe.length)h+='<div class="sec">Fet</div>'+fe.map(t=>fila(t,null,1,`data-fet="${t.id}"`)).join('');
+    if(fe.length)h+='<div class="sec">Fet</div>'+fe.map(t=>fila(t,null,1,`data-fet="${t.id}"`,fd1(t))).join('');
     if(!pe.length){const px=T.map(t=>[t,st(t,F)]).filter(([,s])=>s.toca!==null).sort((a,b)=>a[1].toca-b[1].toca)[0];
       h+=`<p class="note"${fe.length?' style="padding-top:8px"':''}>${px?`Tot al dia. El proper: ${e(px[0].n)}, ${e(quan(px[1].toca))}.`:fe.length?'Encara no hi ha cap previsió.':'Toca «Afegeix» per marcar el que feu avui. Amb tres vegades, l\'app ja sap cada quant toca.'}</p>`}
-  }else if(n<A)h+=fe.length?fe.map(t=>fila(t,null,1,`data-fet="${t.id}"`)).join(''):'<p class="note">No hi ha res apuntat aquest dia.</p>';
-  else{const pv=T.filter(t=>L.previstes(t,F,A,n,n).length);
-    h+=pv.length?pv.map(t=>{const s=st(t,F);return`<div class="it" style="--k:${col(t)}">${ico(t)}<span class="nm"><b>${e(t.n)}</b><small>Previst · ${e(L.cada(s.int,s.wd))}</small></span></div>`}).join(''):'<p class="note">No hi ha res previst aquest dia.</p>'}
+  }else if(n<A)h+=fe.length?fe.map(t=>fila(t,null,1,`data-fet="${t.id}"`,fd1(t))).join(''):'<p class="note">No hi ha res apuntat aquest dia.</p>';
+  else{const pv=T.filter(t=>L.previstes(t,F,A,n,n,V).length);
+    h+=pv.length?pv.map(t=>{const s=st(t,F);const pr=s.toca===n;return`<div class="itw"><div class="it" style="--k:${col(t)}">${ico(t)}<span class="nm"><b>${e(t.n)}</b><small>${nomDe(t.p)?`Per a ${e(nomDe(t.p))} · `:''}${pr&&s.ajornada?'Ajornada':'Previst'} · ${e(L.cada(s.int,s.wd))}</small></span></div>${pr?`<button class="aj" data-aj="${t.id}" aria-label="Ajorna ${e(t.n)}">${RELL}</button>`:''}</div>`}).join(''):'<p class="note">No hi ha res previst aquest dia.</p>'}
   $('#dia').innerHTML=h+'</section>';nou=null;
+  if(guardaQui&&$('#qn')){$('#qn').value=guardaQui[0];if(guardaQui[1])$('#qn').focus({preventScroll:true})}
 }
 const resum=(t,s)=>s.st==='mai'?(s.ult===null?'Sense previsió':`Sense previsió · última vegada ${fa(avuiN()-s.ult)}`)
   :s.st==='aprenent'?(s.ds.length?`Aprenent-ne el ritme: ${s.falten===1?'falta 1 vegada':`falten ${s.falten} vegades`}`:'Encara no s\'ha fet cap vegada')
-  :`${L.cada(s.int,s.wd).replace(/^./,c=>c.toUpperCase())} · ${s.toca>avuiN()?'proper: '+quan(s.toca):endarr(s).toLowerCase()}`;
+  :`${L.cada(s.int,s.wd).replace(/^./,c=>c.toUpperCase())} · ${s.toca>avuiN()?(s.ajornada?'ajornada fins ':'proper: ')+quan(s.toca):endarr(s).toLowerCase()}`;
 const IDEES=['Rentar la roba','Canviar els llençols','Netejar el bany','Netejar la cuina','Passar l\'aspiradora','Fregar el terra','Treure la pols','Regar les plantes','Treure la brossa','Netejar la nevera','Netejar els vidres'];
 function rTas(){
   const T=tasques(),F=fets(),q=T.map(t=>deacc(t.n));
   const id=IDEES.filter(x=>!q.includes(deacc(x)));
-  $('#tasques').innerHTML=(T.length?T.map(t=>{const s=st(t,F);return`<div class="rec" data-id="${t.id}"><button class="ob" data-edit="${t.id}" aria-label="Edita ${e(t.n)}">${ico(t)}<span><h3>${e(t.n)}</h3><small class="${s.st==='tard'?'tard':''}">${e(resum(t,s))}</small></span></button><button class="hdl" data-hdl="${t.id}" aria-label="Mou ${e(t.n)}: arrossega o fes servir les fletxes">≡</button></div>`}).join('')+'<p class="note">Toca una tasca per editar-la. Arrossega ≡ per canviar l\'ordre.</p>'
+  $('#tasques').innerHTML=(T.length?T.map(t=>{const s=st(t,F);return`<div class="rec" data-id="${t.id}"><button class="ob" data-edit="${t.id}" aria-label="Edita ${e(t.n)}">${ico(t)}<span><h3>${e(t.n)}</h3><small class="${s.st==='tard'?'tard':''}">${nomDe(t.p)?e(nomDe(t.p))+' · ':''}${e(resum(t,s))}</small></span></button><button class="hdl" data-hdl="${t.id}" aria-label="Mou ${e(t.n)}: arrossega o fes servir les fletxes">≡</button></div>`}).join('')+'<p class="note">Toca una tasca per editar-la. Arrossega ≡ per canviar l\'ordre.</p>'
     :'<div class="empty"><b>Quines tasques feu a casa?</b>Escriu-ne una a dalt o tria d\'aquestes idees.</div>')
     +(T.length<4&&id.length?`<div class="chips">${id.map(x=>`<button data-idea="${e(x)}">+ ${e(x)}</button>`).join('')}</div>`:'');
 }
 const barres=(v,c='')=>{const mx=Math.max(1,...v.map(x=>x[1]));return`<div class="bars ${c}">${v.map(([l,n,ti])=>`<div title="${e(ti||l+': '+n)}"><b>${n}</b><i style="height:${n/mx*70}%"></i>${e(l)}</div>`).join('')}</div>`};
+function rQuiFa(F,A){
+  const P=persones();if(!P.length)return'';
+  const R=F.filter(f=>L.num(f.d)>A-30),v=P.map(p=>[p.n,R.filter(f=>f.p===p.id).length]).sort((a,b)=>b[1]-a[1]),s=R.filter(f=>!nomDe(f.p)).length;
+  if(s)v.push(['Sense nom',s]);const mx=Math.max(1,...v.map(x=>x[1]));
+  return`<section class="pc" style="padding-bottom:10px"><h3>Qui les ha fet, últims 30 dies</h3>${v.map(([n,k])=>`<div class="hb"><span>${e(n)}</span><div><i style="width:${k/mx*100}%"></i></div><b>${k}</b></div>`).join('')}</section>`;
+}
 function rDades(){
   const T=tasques(),A=avuiN(),ids=new Set(T.map(t=>t.id)),F=fets().filter(f=>ids.has(f.t));
   if(!F.length){$('#sub-dades').innerHTML='<div class="empty"><b>Encara no hi ha dades</b>Quan marqueu tasques fetes al calendari, aquí veureu cada quant les feu.</div>';return}
@@ -357,13 +388,14 @@ function rDades(){
   const ss=T.map(t=>[t,st(t,F)]),pr=ss.filter(([,s])=>s.toca!==null),ok=pr.filter(([,s])=>['be','avui'].includes(s.st)).length;
   $('#sub-dades').innerHTML=`<div class="kp"><div><b>${cm(0)}</b>fetes aquest mes</div><div><b>${cm(1)}</b>fetes el mes passat</div><div><b>${pr.length?`${ok}/${pr.length}`:'–'}</b>tasques al dia</div></div>
   <section class="pc"><h3>Tasques fetes cada mes</h3>${barres([5,4,3,2,1,0].map(i=>[fd(F5,L.num(mk(i)+'-01')),cm(i)]))}</section>
-  <section class="pc"><h3>Per tasca</h3>${ss.map(([t,s])=>`<button class="it" data-hist="${t.id}">${ico(t)}<span class="nm"><b>${e(t.n)}</b><small>${s.ds.length===1?'1 vegada':s.ds.length+' vegades'}${s.int?' · '+e(L.cada(s.int,s.wd)):''}${s.ult!==null?` · última ${fa(A-s.ult)}`:''}</small></span><span class="ar2" aria-hidden="true">›</span></button>`).join('')}</section>`;
+  ${rQuiFa(F,A)}<section class="pc"><h3>Per tasca</h3>${ss.map(([t,s])=>`<button class="it" data-hist="${t.id}">${ico(t)}<span class="nm"><b>${e(t.n)}</b><small>${s.ds.length===1?'1 vegada':s.ds.length+' vegades'}${s.int?' · '+e(L.cada(s.int,s.wd)):''}${s.ult!==null?` · última ${fa(A-s.ult)}`:''}</small></span><span class="ar2" aria-hidden="true">›</span></button>`).join('')}</section>`;
 }
 
 /* ---------- fulls ---------- */
 let full=null,histo=false,ign=false,abans=null;
 const ov=$('#ov'),sheet=$('#sheet');
 function obre(f){
+  $('#toast').classList.remove('on');
   const eraObert=!ov.hidden;full=f;if(!eraObert)abans=document.activeElement;ov.hidden=false;pintaFull();sheet.scrollTop=0;
   if(!eraObert){try{history.pushState({full:1},'');histo=true}catch(_){}}
   const x=sheet.querySelector('[data-tanca]');if(x)x.focus({preventScroll:true});
@@ -371,7 +403,8 @@ function obre(f){
 function amaga(){ov.hidden=true;full=null;render();if(abans&&abans.isConnected)abans.focus({preventScroll:true})}
 function tanca(){if(ov.hidden)return;amaga();if(histo){histo=false;ign=true;history.back()}}
 addEventListener('popstate',()=>{if(ign){ign=false;return}histo=false;if(!ov.hidden)amaga()});
-function pintaFull(){const y=sheet.scrollTop;sheet.innerHTML=full.html();sheet.scrollTop=y;sheet.setAttribute('aria-label',full.titol)}
+function pintaFull(){const y=sheet.scrollTop,pn=$('#pn'),pv=pn&&pn.value,pf=pn&&document.activeElement===pn;sheet.innerHTML=full.html();if(pv&&$('#pn')&&!docuNom(pv))$('#pn').value=pv;if(pf&&$('#pn'))$('#pn').focus({preventScroll:true});sheet.scrollTop=y;sheet.setAttribute('aria-label',full.titol)}
+const docuNom=n=>persones().some(p=>deacc(p.n)===deacc(n.trim()));
 const cap=t=>`<div class="sh"><h2>${e(t)}</h2><button class="x" data-tanca aria-label="Tanca">×</button></div>`;
 ov.addEventListener('click',ev=>{if(ev.target===ov||ev.target.closest('[data-tanca]')){tanca();return}if(full&&full.clic)full.clic(ev)});
 sheet.addEventListener('input',ev=>{if(full&&full.input)full.input(ev)});
@@ -384,18 +417,20 @@ document.addEventListener('keydown',ev=>{
 });
 
 /* afegir a un dia */
+let quiFa=null;
+const xipsQui=(sel,buit)=>`${buit?`<button type="button" data-qui="" class="${sel?'':'on'}">${buit}</button>`:''}${persones().map(p=>`<button type="button" data-qui="${p.id}" class="${sel===p.id?'on':''}" aria-pressed="${sel===p.id}">${e(p.n)}</button>`).join('')}`;
 const fullDia=n=>({titol:'Què s\'ha fet?',viu:true,
-  html:()=>{const F=fets(),A=avuiN();return cap(n===A?'Què s\'ha fet avui?':`Què es va fer ${fd(F2,n)}?`)+tasques().map(t=>{const f=estaFet(t.id,n),s=st(t,F);
-    return`<button class="it${f?' fet':''}${nou===t.id&&f?' nou':''}" style="--k:${col(t)}" data-m="${t.id}" aria-pressed="${f}">${ico(t)}<span class="nm"><b>${e(t.n)}</b><small>${s.ult===null?'Encara no s\'ha fet cap vegada':'Última vegada '+fa(A-s.ult)}</small></span><span class="ck"></span></button>`}).join('')+'<button class="btn" data-tanca style="width:100%;margin-top:14px">Fet</button>'},
-  clic:ev=>{const b=ev.target.closest('[data-m]');if(!b)return;const id=b.dataset.m;marca(id,n);const y=nou;render();nou=y;pintaFull();nou=null;sheet.querySelector(`[data-m="${id}"]`).focus({preventScroll:true})}});
+  html:()=>{const F=fets(),A=avuiN();return cap(n===A?'Què s\'ha fet avui?':`Què es va fer ${fd(F2,n)}?`)+(persones().length>1?`<div class="chips" role="group" aria-label="Qui ho ha fet">${xipsQui(quiFa)}</div>`:'')+tasques().map(t=>{const f=estaFet(t.id,n),s=st(t,F),q=f&&nomDe((F.find(x=>x.t===t.id&&x.d===L.clau(n))||{}).p);
+    return`<button class="it${f?' fet':''}${nou===t.id&&f?' nou':''}" style="--k:${col(t)}" data-m="${t.id}" aria-pressed="${f}">${ico(t)}<span class="nm"><b>${e(t.n)}</b><small>${q?'Fet per '+e(q):s.ult===null?'Encara no s\'ha fet cap vegada':'Última vegada '+fa(A-s.ult)}</small></span><span class="ck"></span></button>`}).join('')+'<button class="btn" data-tanca style="width:100%;margin-top:14px">Fet</button>'},
+  clic:ev=>{const w=ev.target.closest('[data-qui]');if(w){quiFa=w.dataset.qui;pintaFull();return}const b=ev.target.closest('[data-m]');if(!b)return;const id=b.dataset.m;marca(id,n,quiFa&&docu(quiFa)?quiFa:null);const y=nou;render();nou=y;pintaFull();nou=null;sheet.querySelector(`[data-m="${id}"]`).focus({preventScroll:true})}});
 
 /* editar una tasca */
 function fullEdit(id){
   const o={cada:7,...docu(id)};
   const nota=()=>{const s=st({...o,cada:+o.cada||7});
     return o.mode==='mai'?'No es preveu cap dia ni s\'envien avisos. Només queda apuntat quan es fa.'
-    :o.mode==='fix'?`Es recomanarà ${L.cada(s.int)} des de l'última vegada. Si passen ${nd(s.limit-s.toca)} de més, és un retard important.`
-    :s.int?`Detectat: ${L.cada(s.int,s.wd)}. Si passen ${nd(s.limit-s.toca)} de més, és un retard important.`
+    :o.mode==='fix'?`Es recomanarà ${L.cada(s.int)} des de l'última vegada. Si passen ${nd(s.marge)} de més, és un retard important.`
+    :s.int?`Detectat: ${L.cada(s.int,s.wd)}. Si passen ${nd(s.marge)} de més, és un retard important.`
     :`L'app ho aprèn a partir de tres vegades. Ara ${s.ds.length===1?'n\'hi ha 1':`n'hi ha ${s.ds.length}`}.`};
   const f={titol:'Edita la tasca',
   html:()=>cap('Edita la tasca')+`<form id="fed" autocomplete="off"><label class="lb" for="edn">Nom</label><input id="edn" maxlength="60" value="${e(o.n)}">
@@ -403,30 +438,47 @@ function fullEdit(id){
   ${o.mode==='fix'?`<div class="cadan"><label for="edc">Cada</label><input id="edc" type="number" inputmode="numeric" min="1" max="730" value="${e(o.cada)}"><span>dies</span></div><div class="chips">${[[1,'Cada dia'],[7,'Setmana'],[14,'2 setmanes'],[30,'Mes'],[90,'3 mesos']].map(([n,l])=>`<button type="button" data-cada="${n}" class="${+o.cada===n?'on':''}">${l}</button>`).join('')}</div>`:''}
   <p class="note" id="ednota">${e(nota())}</p>
   ${o.mode==='mai'?'':`<label class="tgl"><input type="checkbox" id="edav" ${o.av===false?'':'checked'}><i></i><span><b>Notificacions</b><small>Avisa el dia que toca i quan va molt tard.</small></span></label>`}
+  ${persones().length?`<div class="lb">Qui la fa <small>l'avís li arriba només a aquesta persona</small></div><div class="chips" style="margin-top:0">${xipsQui(nomDe(o.p)?o.p:null,'Qualsevol')}</div>`:''}
   <div class="lb">Icona</div><div class="icg">${Object.keys(ICO).map(k=>`<button type="button" data-ic="${k}" class="${o.ic===k?'on':''}" aria-label="Icona ${k}" aria-pressed="${o.ic===k}">${ico({ic:k,k:o.k})}</button>`).join('')}</div>
   <div class="lb">Color</div><div class="sw">${[...new Set([...PAL,o.k])].map((c,i)=>`<button type="button" data-k="${c}" class="${o.k===c?'on':''}" style="background:${c}" aria-label="Color ${i+1}" aria-pressed="${o.k===c}"></button>`).join('')}<span class="cu"><input type="color" id="edk" value="${col(o)}" aria-label="Un altre color"></span></div>
   <div class="row" style="margin-top:20px"><button class="btn" style="flex:1">Desa</button><button type="button" class="btn ghost" id="eddel">Esborra</button></div></form>`,
   input:ev=>{const t=ev.target;if(t.id==='edn')o.n=t.value;if(t.id==='edc'){o.cada=t.value;$('#ednota').textContent=nota()}},
   canvi:ev=>{const t=ev.target;if(t.id==='edav')o.av=t.checked;if(t.id==='edk'&&okc(t.value)){o.k=t.value;pintaFull()}},
   clic:ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;let q=null;
-    if(d.mode){o.mode=d.mode;q=`[data-mode="${d.mode}"]`}else if(d.cada){o.cada=+d.cada;q=`[data-cada="${d.cada}"]`}else if(d.ic){o.ic=d.ic;q=`[data-ic="${d.ic}"]`}else if(d.k){o.k=d.k;q=`[data-k="${d.k}"]`}
+    if(d.mode){o.mode=d.mode;q=`[data-mode="${d.mode}"]`}else if(d.cada){o.cada=+d.cada;q=`[data-cada="${d.cada}"]`}else if(d.ic){o.ic=d.ic;q=`[data-ic="${d.ic}"]`}else if('qui'in d){o.p=d.qui||null;q=`[data-qui="${d.qui}"]`}else if(d.k){o.k=d.k;q=`[data-k="${d.k}"]`}
     else if(b.id==='eddel'){twice(b,'Segur? Torna a tocar',()=>{const v=[docu(id),...S.filter(x=>x.t===id)].filter(Boolean);v.forEach(x=>del(x.id));tanca();toast('Tasca esborrada',()=>v.forEach(put))});return}
     if(q){pintaFull();sheet.querySelector(q).focus({preventScroll:true})}},
   envia:()=>{const n=o.n.trim();if(!n){$('#edn').focus();toast('Posa un nom a la tasca');return}
     const c=Math.min(730,Math.max(1,Math.round(+o.cada)||7)),b=docu(id)||{};
-    put({...b,id,n,ic:o.ic,k:o.k,mode:o.mode,cada:c,av:o.av!==false,c:o.mode==='fix'&&b.mode!=='fix'?L.clau(avuiN()):o.c,o:b.o||o.o||0});tanca();toast('Tasca desada')}};
+    put({...b,id,n,ic:o.ic,k:o.k,mode:o.mode,cada:c,av:o.av!==false,p:o.p||null,c:o.mode==='fix'&&b.mode!=='fix'?L.clau(avuiN()):o.c,o:b.o||o.o||0});tanca();toast('Tasca desada')}};
   return f;
 }
 
 /* historial d'una tasca */
 const fullHist=id=>({titol:'Historial',viu:true,html:()=>{
   const t=docu(id);if(!t)return cap('Tasca esborrada');
-  const s=st(t),A=avuiN(),g=L.intervals(s.ds),r=s.ds.slice(-9),v=g.slice(-8).map((x,i,a)=>{const n=s.ds[s.ds.length-a.length+i];return[fd(DF({day:'numeric',month:'numeric'}),n),x,`${fd(F4,n)}: ${nd(x)} després de l'anterior`]});
+  const s=st(t),A=avuiN(),g=L.intervals(s.ds,vacs()),v=g.slice(-8).map((x,i,a)=>{const n=s.ds[s.ds.length-a.length+i];return[fd(DF({day:'numeric',month:'numeric'}),n),x,`${fd(F4,n)}: ${nd(x)} després de l'anterior`]});
   const mit=g.length?Math.round(g.reduce((a,b)=>a+b,0)/g.length*10)/10:null;
   return cap(t.n)+`<div class="kp" style="margin-top:10px"><div><b>${s.ds.length}</b>${s.ds.length===1?'vegada':'vegades'}</div><div><b>${mit===null?'–':String(mit).replace('.',',')}</b>dies de mitjana</div><div><b>${s.ult===null?'–':A-s.ult}</b>dies des de l'última</div></div>
   <p class="note">${e(resum(t,s))}</p>${v.length>1?`<div class="lb">Dies entre una vegada i l'altra</div>${barres(v,'pet')}`:''}
-  <div class="lb">Dies fets</div>${s.ds.length?[...s.ds].reverse().slice(0,60).map((n,i,a)=>{const j=s.ds.indexOf(n);return`<div class="hr"><span>${e(fd(F4,n))}</span><small>${j?`${nd(n-s.ds[j-1])} després`:'primera vegada'}</small><button class="x" data-tr="${n}" aria-label="Treu el ${e(fd(F4,n))}">×</button></div>`}).join('')+(s.ds.length>60?`<p class="note">Es mostren les últimes 60 de ${s.ds.length}.</p>`:''):'<p class="note">Encara cap.</p>'}`},
+  <div class="lb">Dies fets</div>${s.ds.length?[...s.ds].reverse().slice(0,60).map((n,i,a)=>{const j=s.ds.indexOf(n);return`<div class="hr"><span>${e(fd(F4,n))}</span><small>${j?`${nd(n-s.ds[j-1])} després`:'primera vegada'}${(x=>x?' · '+e(x):'')(nomDe((S.find(f=>f.t===id&&f.d===L.clau(n)&&f.id.startsWith('f-'))||{}).p))}</small><button class="x" data-tr="${n}" aria-label="Treu el ${e(fd(F4,n))}">×</button></div>`}).join('')+(s.ds.length>60?`<p class="note">Es mostren les últimes 60 de ${s.ds.length}.</p>`:''):'<p class="note">Encara cap.</p>'}`},
   clic:ev=>{const b=ev.target.closest('[data-tr]');if(b){marca(id,+b.dataset.tr);tot()}}});
+
+/* ajornar */
+function fullAjorna(id){return{titol:'Ajorna la tasca',html:()=>{
+  const t=docu(id);if(!t)return cap('Tasca esborrada');const A=avuiN(),s=st(t),ds=L.ajornaA('dissabte',A),op=[[A+1,'Demà'],...(ds>A+1?[[ds,'Dissabte']]:[]),[A+7,'D\'aquí una setmana']].filter(([n])=>n>s.base);
+  return cap(`Ajorna: ${t.n}`)+`<p class="note">Només canvia aquesta vegada. Fins llavors no s'enviarà cap avís.</p>${op.map(([n,l])=>`<button class="it" data-fins="${n}"><span class="nm"><b>${l}</b><small>${e(fd(F2,n))}</small></span></button>`).join('')}
+  <form class="add" style="margin-top:14px"><input type="date" id="ajd" aria-label="Un altre dia" min="${L.clau(Math.max(A,s.base)+1)}" value="${L.clau(Math.max(A,s.base)+2)}"><button class="btn">Ajorna</button></form>${s.ajornada?'<button class="btn ghost" data-treu style="width:100%">Treu l\'ajornament</button>':''}`},
+  clic:ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.fins){tanca();ajorna(id,+b.dataset.fins);render()}else if('treu'in b.dataset){const t=docu(id);put({...t,aj:'',ajt:''});tanca();toast('Ajornament tret')}},
+  envia:()=>{const v=$('#ajd').value,s=st(docu(id));if(!v||L.num(v)<=Math.max(avuiN(),s.base)){toast('Tria un dia més endavant');return}tanca();ajorna(id,L.num(v));render()}}}
+/* vacances */
+const fullVac=()=>({titol:'Vacances',viu:false,html:()=>{
+  const A=avuiN(),V=S.filter(x=>x.id.startsWith('v-')&&x.de&&x.fins).sort((a,b)=>b.de.localeCompare(a.de)),d=Math.max(sel,A);
+  return cap('Vacances')+`<p class="note">Aquells dies no arriben avisos, no s'acumulen retards i no compten per calcular el ritme. Val per a tota la casa.</p><form><div class="row" style="flex-wrap:nowrap"><label style="flex:1">Primer dia<input type="date" id="vde" value="${L.clau(d)}"></label><label style="flex:1">Últim dia<input type="date" id="vfi" value="${L.clau(d+6)}"></label></div><button class="btn" style="width:100%;margin:12px 0">Afegeix</button></form>${V.map(x=>`<div class="hr"><span>${e(fd(F4,L.num(x.de)))} – ${e(fd(F4,L.num(x.fins)))}</span><button class="x" data-vx="${x.id}" aria-label="Treu aquestes vacances">×</button></div>`).join('')}`},
+  clic:ev=>{const b=ev.target.closest('[data-vx]');if(!b)return;const v=docu(b.dataset.vx);del(v.id);render();pintaFull();toast('Vacances tretes',()=>put(v))},
+  envia:()=>{const de=$('#vde').value,fins=$('#vfi').value;if(!de||!fins||fins<de){toast('L\'últim dia ha de ser després del primer');return}
+    if(L.num(fins)-L.num(de)>365){toast('Com a màxim, un any');return}
+    const v={id:'v-'+uid(),de,fins};put(v);tanca();toast('Vacances afegides',()=>del(v.id))}});
 
 /* ---------- notificacions ---------- */
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -442,7 +494,7 @@ async function subscriu(){
   const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
   if(s&&b64u(s.options.applicationServerKey||new ArrayBuffer(0))!==v.pub){await s.unsubscribe();s=null}
   if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:deb64(v.pub)});
-  const j=JSON.stringify(s.toJSON()),d=docu(devId());if(!d||d.sub!==j)put({id:devId(),sub:j});
+  const j=JSON.stringify(s.toJSON()),d=docu(devId());if(!d||d.sub!==j||(d.p||null)!==jo())put({id:devId(),sub:j,p:jo()});
   if(!docu('conf'))put({id:'conf',hora:9,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Madrid'});
 }
 async function activa(){
@@ -470,9 +522,10 @@ function applyTema(){
 function setTema(k,c){if(!okc(c))return;tema={...tema,[k]:c.toLowerCase()};ls('tema-propi',JSON.stringify(tema));applyTema()}
 const shareUrl=()=>location.origin+location.pathname+'#casa='+(window.__casa||'');
 const sw=k=>`<div class="sw">${PRES[k].map((c,i)=>`<button data-sw="${k}" data-c="${c}" class="${cur(k)===c?'on':''}" style="background:${c}" aria-label="Color ${i+1}" aria-pressed="${cur(k)===c}"></button>`).join('')}<span class="cu"><input type="color" data-cu="${k}" value="${cur(k)}" aria-label="Un altre color"></span></div>`;
-const fullOpts={titol:'Opcions',viu:true,html:()=>{
+const fullOpts={titol:'Opcions',viu:true,
+  envia:()=>{const p=novaPersona($('#pn').value);if(!p)return;if(!jo())socJo(p);render();pintaFull();toast(`Afegida: ${nomDe(p)}`)},html:()=>{
   const c=docu('conf')||{},h=c.hora??9,env=docu('env'),as=ls('aspecte')||'auto';
-  return cap('Opcions')+`<div class="lb">Notificacions</div>`+(window.__local?'<p class="note">En aquesta versió de prova no arriben notificacions. Funcionaran a l\'app instal·lada.</p>'
+  return cap('Opcions')+`<div class="lb">Qui ets <small>en aquest mòbil</small></div><div class="chips" style="margin-top:0">${persones().map(p=>`<button data-soc="${p.id}" class="${jo()===p.id?'on':''}" aria-pressed="${jo()===p.id}">${e(p.n)}</button>`).join('')}</div><form class="add" style="margin:0" autocomplete="off"><input id="pn" placeholder="Afegeix una persona" aria-label="Nom de la persona nova" maxlength="24"><button class="btn">Afegeix</button></form>${jo()?`<button class="lnk" id="pdel">Esborra ${e(nomDe(jo()))}</button>`:''}<div class="lb">Notificacions</div>`+(window.__local?'<p class="note">En aquesta versió de prova no arriben notificacions. Funcionaran a l\'app instal·lada.</p>'
   :`<label class="tgl" style="margin-top:4px"><input type="checkbox" id="nton" ${actiu()?'checked':''}><i></i><span><b>Avisos en aquest mòbil</b><small>El dia que toca una tasca i quan va molt tard.</small></span></label>
   <div class="row" style="margin-top:10px"><label for="nth" style="flex:1">Hora de l'avís <small style="color:var(--mute)">per a tota la casa</small></label><select id="nth" style="width:auto">${Array.from({length:15},(_,i)=>i+7).map(x=>`<option value="${x}" ${x===h?'selected':''}>${x}:00</option>`).join('')}</select></div>
   <p class="note">${env&&env.r?`Últim repàs del servidor d'avisos: ${e(new Date(env.r).toLocaleString('ca-ES',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}. L'avís pot arribar una mica després de l'hora.`:'El servidor d\'avisos encara no ha fet cap repàs.'}</p>`)
@@ -481,7 +534,9 @@ const fullOpts={titol:'Opcions',viu:true,html:()=>{
   +(window.__local?'':`<div class="lb">Comparteix amb casa <small>qui tingui l'enllaç veu i edita les tasques</small></div><div class="row"><button class="btn" id="share">Comparteix l'enllaç</button></div><p class="note" style="word-break:break-all;user-select:all">${e(shareUrl())}</p>
   <div class="lb">Canvia de casa</div><button class="btn ghost" id="leave">Surt d'aquesta casa</button><p class="note">Les tasques no s'esborren: podràs tornar-hi des de la pantalla d'entrada d'aquest mòbil.</p>`)},
   clic:ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
-    if(d.sw){setTema(d.sw,d.c);pintaFull()}
+    if(d.soc){socJo(d.soc);render();pintaFull()}
+    else if(b.id==='pdel')twice(b,'Segur? Torna a tocar',()=>{const p=docu(jo());S.filter(t=>t.id.startsWith('t-')&&t.p===p.id).forEach(t=>put({...t,p:null}));del(p.id);render();pintaFull();toast(`Esborrada: ${p.n}`,()=>put(p))})
+    else if(d.sw){setTema(d.sw,d.c);pintaFull()}
     else if(d.asp){ls('aspecte',d.asp);if(d.asp==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=d.asp;pintaFull()}
     else if(b.id==='share'){const u=shareUrl();if(navigator.share)navigator.share({title:'Tasques de casa',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toast('Enllaç copiat'),()=>toast('Copia l\'enllaç de sota'))}
     else if(b.id==='leave')twice(b,'Toca un altre cop per sortir',async()=>{if(actiu()){await desactiva();flushQ()}ls('casa-tasques',null);setTimeout(()=>location.replace(location.origin+location.pathname),600)})},
@@ -493,15 +548,19 @@ const fullOpts={titol:'Opcions',viu:true,html:()=>{
 $('#optb').onclick=()=>obre(fullOpts);
 $('nav').onclick=ev=>{const b=ev.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render();scrollTo(0,0)};
 $('#v-cal').addEventListener('click',ev=>{
-  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;let q=null;
+  const b=ev.target.closest('button');if(!b||b.closest('form'))return;const d=b.dataset;let q=null;
   if(d.dia){sel=+d.dia;const x=new Date(sel*864e5);mes=[x.getUTCFullYear(),x.getUTCMonth()];q=`[data-dia="${d.dia}"]`}
   else if(d.mes){const x=new Date(Date.UTC(mes[0],mes[1]+ +d.mes,1));mes=[x.getUTCFullYear(),x.getUTCMonth()];q=`[data-mes="${d.mes}"]`}
   else if('hui'in d){sel=avuiN();mes=null}
   else if(d.fet){marca(d.fet,sel);q=`[data-fet="${d.fet}"]`}
-  else if('add'in d){obre(fullDia(sel));return}
+  else if('add'in d){quiFa=jo();obre(fullDia(sel));return}
+  else if(d.aj){obre(fullAjorna(d.aj));return}
+  else if('vac'in d){obre(fullVac());return}
+  else if('soc'in d){d.soc?socJo(d.soc):ls('tasques-jo-no','1')}
   else if('anar'in d){view='tas';sub='llista';render();$('#an').focus();return}
   render();if(q){const x=$('#v-cal '+q);if(x)x.focus({preventScroll:true})}
 });
+$('#v-cal').addEventListener('submit',ev=>{ev.preventDefault();const p=novaPersona($('#qn').value);if(p){$('#qn').blur();socJo(p);render();toast(`Hola, ${nomDe(p)}!`)}});
 $('#fadd').onsubmit=ev=>{ev.preventDefault();const t=crea($('#an').value);if(t){$('#an').value='';render();toast(`Afegida: ${t.n}`)}};
 $('#v-tas').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
@@ -532,14 +591,14 @@ $('#tasques').addEventListener('keydown',ev=>{const h=ev.target.closest('[data-h
 const rOffl=()=>{$('#offl').hidden=navigator.onLine!==false||!!window.__local};
 addEventListener('online',rOffl);addEventListener('offline',rOffl);rOffl();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const A=avuiN();if(A!==avuiVist){if(sel===avuiVist){sel=A;mes=null}avuiVist=A}if(!drag)render()});
-let pendent=null;
-const desNotif=id=>{pendent=id;aplica()};
-function aplica(){if(!pendent||(!carregat&&db)||!docu(pendent))return;const id=pendent;pendent=null;view='cal';sel=avuiN();mes=null;if(!estaFet(id,sel))marca(id,sel);tot()}
+let pendent=null; // ordre arribada d'una notificació: {fet:id} o {dema:id}
+const ordre=o=>{const id=o&&(o.fet||o.dema);if(typeof id==='string'){pendent={id,dema:!o.fet};aplica()}};
+function aplica(){if(!pendent||(!carregat&&db)||!docu(pendent.id))return;const{id,dema}=pendent;pendent=null;view='cal';sel=avuiN();mes=null;if(dema)ajorna(id,sel+1);else if(!estaFet(id,sel))marca(id,sel);tot()}
 applyTema();render();
 if(window.__local)sync(window.__local);
 else(async()=>{
-  if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&typeof ev.data.fet==='string')desNotif(ev.data.fet)})}
-  const q=new URLSearchParams(location.search).get('fet');if(q){pendent=q;history.replaceState(null,'',location.pathname+location.hash)}
+  if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',ev=>{ordre(ev.data)})}
+  const q=Object.fromEntries(new URLSearchParams(location.search));if(q.fet||q.dema){ordre(q);history.replaceState(null,'',location.pathname+location.hash)}
   window.__dbError=x=>{if(x.code==='invalid_argument'){readOnly=true;sync('La base de dades no deixa desar: revisa les regles de Firebase.')}else if(x.code!=='unavailable')sync("No s'ha pogut desar al núvol. Torna-ho a provar d'aquí a una estona.")};
   try{db=await window.__dbReady}catch(_){db=null}
   if(!db){sync("No s'ha pogut connectar amb el núvol. Ara es desa només en aquest mòbil.");return}

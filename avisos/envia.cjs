@@ -34,12 +34,17 @@ async function repassa(casa, envia, ara, prova) {
   if (!prova && (+parts.hour < (c.hora ?? 9) || env.dia === dia)) return 'ara no toca';
 
   const D = await tots(casa), vapid = D.find(d => d.id === 'vapid'), mob = D.filter(d => d.id.startsWith('s-') && d.sub);
-  const r = L.avisos(D.filter(d => d.id.startsWith('t-') && d.n), D.filter(d => d.id.startsWith('f-') && d.d), avui, JSON.parse(env.m || '{}'));
-  const msg = prova ? { title: 'Tasques de casa', body: 'Prova: les notificacions funcionen.' } : r.llista.length ? L.missatge(r.llista, avui) : null;
-  // Perquè el botó «Ja està feta» pugui desar sense obrir l'app. El cos de l'avís viatja xifrat fins al mòbil.
-  if (msg && msg.fet) Object.assign(msg, { nom: r.llista[0].t.n, base: `${BASE}${casa}/app`, clau: val('apiKey') });
+  const persones = new Set(D.filter(d => d.id.startsWith('p-')).map(d => d.id));
+  for (const m of mob) if (!persones.has(m.p)) m.p = null;
+  const tasques = D.filter(d => d.id.startsWith('t-') && d.n).map(t => persones.has(t.p) ? t : { ...t, p: null });
+  const r = L.avisos(tasques, D.filter(d => d.id.startsWith('f-') && d.d), avui, JSON.parse(env.m || '{}'), L.vacances(D));
   let ok = 0, malament = 0;
-  if (msg && vapid) for (const m of mob) {
+  if (vapid) for (const m of mob) {
+    const ll = L.perAMobil(r.llista, m, mob);
+    if (!prova && !ll.length) continue;
+    const msg = prova ? { title: 'Tasques de casa', body: 'Prova: les notificacions funcionen.' } : L.missatge(ll, avui);
+    // Perquè els botons de l'avís puguin desar sense obrir l'app. El cos viatja xifrat fins al mòbil.
+    if (msg.fet) Object.assign(msg, { nom: ll[0].t.n, base: `${BASE}${casa}/app`, clau: val('apiKey'), p: m.p || '' });
     try { await envia(JSON.parse(m.sub), JSON.stringify(msg), vapid); ok++; }
     catch (x) {
       if (x.statusCode === 404 || x.statusCode === 410) await api(casa, '/' + m.id, { method: 'DELETE' }); // mòbil que ja no hi és
@@ -47,7 +52,7 @@ async function repassa(casa, envia, ara, prova) {
     }
   }
   // Si han fallat tots, no es dona per fet: es tornarà a provar al repàs següent.
-  const perdut = msg && !ok && malament;
+  const perdut = !ok && malament > 0;
   const nou = prova || perdut ? { dia: env.dia || '', m: env.m || '{}' } : { dia, m: JSON.stringify(r.env) };
   await api(casa, '/env', { method: 'PATCH', body: JSON.stringify({ fields: Object.fromEntries(Object.entries({ ...nou, r: ara.getTime() }).map(([k, v]) => [k, entra(v)])) }) });
   return `${prova ? 'prova' : r.llista.length + ' avisos'}, ${ok} de ${mob.length} mòbils`;

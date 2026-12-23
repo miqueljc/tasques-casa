@@ -19,6 +19,10 @@ Mateix disseny i mateix projecte de Firebase que «Plats i compra» (les dades v
 - Avisa el dia que toca. El retard és important quan passa la meitat de l'interval (mínim 2 dies, o 1 si es fa sovint);
   llavors torna a avisar i ho recorda cada 3 a 14 dies fins que es fa.
 
+- **Persones**: cada mòbil diu de qui és. Una tasca assignada només avisa aquella persona (si no té cap mòbil amb avisos, avisa tothom).
+- **Ajornar** només canvia aquella vegada; quan es fa la tasca, l'ajornament caduca.
+- **Vacances**: aquells dies no hi ha avisos i el rellotge de totes les tasques s'atura.
+
 ## Fitxers
 
 - `index.html` l'app · `logica.js` periodicitat i avisos · `db.js` connexió amb Firebase · `sw.js` sense connexió i notificacions
